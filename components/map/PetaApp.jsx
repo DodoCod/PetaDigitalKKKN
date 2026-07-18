@@ -34,6 +34,13 @@ function buatIconMarker(kategori) {
   });
 }
 
+function perkiraanTinggiPopup(loc) {
+  let tinggi = 118; // badge + judul + koordinat + tombol + padding
+  if (loc.deskripsi) tinggi += 34;
+  if (loc.foto) tinggi += 130;
+  return tinggi;
+}
+
 function buatPopupHTML(loc) {
   const cfg = getKategoriConfig(loc.kategori);
   const svgBadge = renderToStaticMarkup(<cfg.ikon size={12} color={cfg.warna} strokeWidth={2.5} />);
@@ -86,7 +93,7 @@ export default function PetaApp() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [basemapAktif, setBasemapAktif] = useState("satelit");
   const [basemapPanelOpen, setBasemapPanelOpen] = useState(false);
-  const [labelOverlayAktif, setLabelOverlayAktif] = useState(true);
+  const [labelOverlayAktif, setLabelOverlayAktif] = useState(false);
   const [jalanVisible, setJalanVisible] = useState(true);
   const [batasVisible, setBatasVisible] = useState(true);
   const [locating, setLocating] = useState(false);
@@ -95,6 +102,28 @@ export default function PetaApp() {
   const [searchOpen, setSearchOpen] = useState(false);
 
   const popupTerbukaRef = useRef(null);
+  const sidebarOpenRef = useRef(sidebarOpen);
+  useEffect(() => {
+    sidebarOpenRef.current = sidebarOpen;
+  }, [sidebarOpen]);
+
+  // Fokus & zoom ke satu titik dalam SATU gerakan animasi saja — target pusat
+  // peta sudah dihitung duluan supaya card popup-nya (yang terbuka di atas
+  // marker) langsung mendarat di tengah, tanpa perlu "lompatan" koreksi kedua
+  // sesudahnya (itu yang bikin kesannya naik dua kali).
+  function fokusKeTitik(loc) {
+    const map = mapRef.current;
+    if (!map) return;
+    const zoom = Math.max(map.getZoom(), 18);
+    const tinggiPopup = perkiraanTinggiPopup(loc);
+    const offsetY = tinggiPopup / 2 + 34; // 34 ~ jarak ujung popup ke anchor marker
+    const sidebarLebar = sidebarOpenRef.current && window.innerWidth >= 640 ? 320 : 0;
+
+    const titikPx = map.project([loc.lat, loc.lng], zoom);
+    const pusatPx = L.point(titikPx.x - sidebarLebar / 2, titikPx.y - offsetY);
+    const pusatBaru = map.unproject(pusatPx, zoom);
+    map.flyTo(pusatBaru, zoom, { duration: 0.7 });
+  }
 
   // Jaga supaya card popup yang lagi kebuka selalu di tengah area peta yang
   // terlihat (bukan ketiban sidebar di layar besar), dipanggil tiap popup
@@ -107,7 +136,7 @@ export default function PetaApp() {
     if (!popupEl) return;
 
     const mapRect = containerRef.current.getBoundingClientRect();
-    const sidebarLebar = sidebarOpen && window.innerWidth >= 640 ? 320 : 0;
+    const sidebarLebar = sidebarOpenRef.current && window.innerWidth >= 640 ? 320 : 0;
     const areaKiri = mapRect.left + sidebarLebar;
     const targetTengahX = (areaKiri + mapRect.right) / 2;
     const targetTengahY = (mapRect.top + mapRect.bottom) / 2;
@@ -251,9 +280,7 @@ export default function PetaApp() {
         dataLokasi.forEach((loc) => {
           const marker = L.marker([loc.lat, loc.lng], { icon: buatIconMarker(loc.kategori) });
           marker.bindPopup(buatPopupHTML(loc), { maxWidth: 280, closeButton: true, autoPan: false });
-          marker.on("click", () => {
-            mapRef.current.flyTo([loc.lat, loc.lng], Math.max(mapRef.current.getZoom(), 18), { duration: 0.7 });
-          });
+          marker.on("click", () => fokusKeTitik(loc));
           marker.addTo(markersLayerRef.current);
           markerIndexRef.current.set(loc.id || `${loc.lat},${loc.lng}`, { marker, data: loc });
         });
@@ -272,6 +299,22 @@ export default function PetaApp() {
       map.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---------- Tutup popup card kalau tap di luar card-nya ----------
+  // Leaflet sendiri sudah menutup popup kalau kita klik area peta di luar
+  // card, tapi tidak untuk tap di elemen React lain yang overlay di atas
+  // peta (sidebar, tombol-tombol, dll) — makanya perlu listener terpisah ini.
+  useEffect(() => {
+    function handlePointerDown(e) {
+      const popup = popupTerbukaRef.current;
+      if (!popup) return;
+      const popupEl = popup.getElement ? popup.getElement() : popup._container;
+      if (popupEl && popupEl.contains(e.target)) return; // tap di dalam card, biarkan
+      mapRef.current?.closePopup();
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, []);
 
   // ---------- Sinkron: filter kategori ----------
@@ -375,8 +418,8 @@ export default function PetaApp() {
 
   function pilihHasilPencarian(item) {
     if (kategoriAktif && kategoriAktif !== item.data.kategori) setKategoriAktif(null);
-    mapRef.current.flyTo([item.data.lat, item.data.lng], 19, { duration: 1.2 });
-    setTimeout(() => item.marker.openPopup(), 600);
+    fokusKeTitik(item.data);
+    item.marker.openPopup();
     setSearchOpen(false);
     setQuery(item.data.nama);
   }
@@ -408,6 +451,16 @@ export default function PetaApp() {
             {errorMuat || "Memuat peta Dusun Joho..."}
           </span>
         </div>
+      )}
+
+      {/* Backdrop mobile: tap di luar sidebar untuk menutupnya (cuma di layar kecil,
+          di layar besar sidebar jadi bagian tetap dari layout jadi tidak butuh ini). */}
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="absolute inset-0 z-[750] bg-forest-deep/30 sm:hidden"
+          aria-hidden="true"
+        />
       )}
 
       {/* ---------- SIDEBAR ---------- */}

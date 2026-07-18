@@ -32,6 +32,7 @@ export default function AdminPage() {
 
   const [form, setForm] = useState(FORM_KOSONG);
   const [sedangEdit, setSedangEdit] = useState(null);
+  const [kategoriBaru, setKategoriBaru] = useState(false);
   const [menyimpan, setMenyimpan] = useState(false);
   const [menghapusId, setMenghapusId] = useState(null);
   const [mencariLokasi, setMencariLokasi] = useState(false);
@@ -93,10 +94,12 @@ export default function AdminPage() {
   function resetForm() {
     setSedangEdit(null);
     setForm(FORM_KOSONG);
+    setKategoriBaru(false);
   }
 
   function mulaiEdit(titik) {
     setSedangEdit(titik.id);
+    setKategoriBaru(false);
     setForm({
       nama: titik.nama,
       kategori: titik.kategori,
@@ -296,19 +299,52 @@ export default function AdminPage() {
 
             <div>
               <label className="mb-1.5 block text-sm font-semibold text-ink">Kategori</label>
-              <input
-                list="kategori-options"
-                value={form.kategori}
-                onChange={(e) => setForm((f) => ({ ...f, kategori: e.target.value }))}
-                placeholder="Pilih atau ketik kategori baru"
-                required
-                className="w-full rounded-lg border border-line px-3.5 py-2.5 text-sm outline-none transition focus:border-forest"
-              />
-              <datalist id="kategori-options">
-                {kategoriUnik.map((k) => (
-                  <option key={k} value={k} />
-                ))}
-              </datalist>
+              {kategoriBaru ? (
+                <div className="flex gap-2">
+                  <input
+                    value={form.kategori}
+                    onChange={(e) => setForm((f) => ({ ...f, kategori: e.target.value }))}
+                    placeholder="Nama kategori baru"
+                    required
+                    autoFocus
+                    className="flex-1 rounded-lg border border-line px-3.5 py-2.5 text-sm outline-none transition focus:border-forest"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setKategoriBaru(false);
+                      setForm((f) => ({ ...f, kategori: "" }));
+                    }}
+                    className="whitespace-nowrap rounded-lg border border-line px-3 text-xs font-semibold text-ink/60 transition hover:bg-cream"
+                  >
+                    Pilih dari daftar
+                  </button>
+                </div>
+              ) : (
+                <select
+                  value={form.kategori}
+                  onChange={(e) => {
+                    if (e.target.value === "__baru__") {
+                      setKategoriBaru(true);
+                      setForm((f) => ({ ...f, kategori: "" }));
+                    } else {
+                      setForm((f) => ({ ...f, kategori: e.target.value }));
+                    }
+                  }}
+                  required
+                  className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-forest"
+                >
+                  <option value="" disabled>
+                    Pilih kategori
+                  </option>
+                  {kategoriUnik.map((k) => (
+                    <option key={k} value={k}>
+                      {k}
+                    </option>
+                  ))}
+                  <option value="__baru__">+ Tambah kategori baru...</option>
+                </select>
+              )}
             </div>
 
             <div>
