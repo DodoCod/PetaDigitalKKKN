@@ -1,0 +1,101 @@
+[
+  {
+    "id": "kepala-wilayah",
+    "nama": "Kepala Wilayah & Posyandu Bougenville",
+    "kategori": "Kepala Wilayah",
+    "lat": -7.665134245005561,
+    "lng": 110.26804887985975,
+    "deskripsi": "Kediaman Kepala Wilayah Dusun Joho, sekaligus lokasi Posyandu Bougenville.",
+    "foto": "img/kepala_wilayah.jpg"
+  },
+  {
+    "id": "ketua-rw-08",
+    "nama": "Ketua RW 08",
+    "kategori": "Ketua RW",
+    "lat": -7.665452343,
+    "lng": 110.2689459,
+    "deskripsi": "Kediaman Ketua RW 08, Dusun Joho.",
+    "foto": "img/ketua_rw08.jpg"
+  },
+  {
+    "id": "ketua-rt-01",
+    "nama": "Ketua RT 01",
+    "kategori": "Ketua RT",
+    "lat": -7.664402528031365,
+    "lng": 110.26859411958652,
+    "deskripsi": "Kediaman Ketua RT 01, Dusun Joho.",
+    "foto": "img/ketua_rt01.jpg"
+  },
+  {
+    "id": "ketua-rt-02",
+    "nama": "Ketua RT 02",
+    "kategori": "Ketua RT",
+    "lat": -7.665244633,
+    "lng": 110.2691367,
+    "deskripsi": "Kediaman Ketua RT 02, Dusun Joho.",
+    "foto": "img/ketua_rt02.jpg"
+  },
+  {
+    "id": "ketua-rt-03",
+    "nama": "Ketua RT 03",
+    "kategori": "Ketua RT",
+    "lat": -7.665372815567646,
+    "lng": 110.27005217344853,
+    "deskripsi": "Kediaman Ketua RT 03, Dusun Joho.",
+    "foto": "img/ketua_rt03.jpg"
+  },
+  {
+    "id": "ketua-rt-04",
+    "nama": "Ketua RT 04",
+    "kategori": "Ketua RT",
+    "lat": -7.666600837,
+    "lng": 110.268817,
+    "deskripsi": "Kediaman Ketua RT 04, Dusun Joho.",
+    "foto": "img/ketua_rt04.jpg"
+  },
+  {
+    "id": "masjid-roudhotul-hadi",
+    "nama": "Masjid Roudhotul Hadi",
+    "kategori": "Masjid",
+    "lat": -7.665830999500528,
+    "lng": 110.26821995371293,
+    "deskripsi": "Masjid utama di Dusun Joho, Desa Karangtalun.",
+    "foto": "img/masjid.jpg"
+  },
+  {
+    "id": "mushola-al-barokah",
+    "nama": "Mushola Al Barokah",
+    "kategori": "Mushola",
+    "lat": -7.664785155,
+    "lng": 110.2702073,
+    "deskripsi": "Mushola Al Barokah, Dusun Joho.",
+    "foto": "img/mushola.jpg"
+  },
+  {
+    "id": "paudqu-al-barokah",
+    "nama": "PAUDQU Al Barokah",
+    "kategori": "PAUD",
+    "lat": -7.664731008,
+    "lng": 110.2702799,
+    "deskripsi": "PAUD dan TPA Al Barokah, Dusun Joho.",
+    "foto": "img/paudqu.jpg"
+  },
+  {
+    "id": "mitra-tani",
+    "nama": "Mitra Tani",
+    "kategori": "Mitra Tani",
+    "lat": -7.665489861902589,
+    "lng": 110.2697346456861,
+    "deskripsi": "Kelompok Mitra Tani Dusun Joho.",
+    "foto": "img/mitra_tani.jpg"
+  },
+  {
+    "id": "food-court-ancol-lilah-progo",
+    "nama": "Food Court Ancol Lilah Progo",
+    "kategori": "Kuliner",
+    "lat": -7.664925594389565,
+    "lng": 110.26768657589255,
+    "deskripsi": "Food court tepi Sungai Progo, Ancol Lilah Progo.",
+    "foto": "img/food_court.jpg"
+  }
+]
