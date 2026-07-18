@@ -9,7 +9,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useModal } from "@/components/ui/Modal";
 import PhotoField from "@/components/admin/PhotoField";
 import { useLokasiSaya } from "@/lib/geolocation";
-import { Lock, Navigation, Trees } from "lucide-react";
+import { Lock, Navigation, Trees, LogOut, ArrowLeft } from "lucide-react";
 
 const MiniMap = dynamic(() => import("@/components/admin/MiniMap"), { ssr: false });
 
@@ -265,17 +265,14 @@ export default function AdminPage() {
             <p className="mt-1 text-xs text-ink/50">Peta Dusun Joho — kelola titik penting</p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <Link href="/" className="text-sm font-semibold text-forest hover:underline">
-            ← Lihat Peta
-          </Link>
-          <button
-            onClick={keluar}
-            className="rounded-lg border border-line px-3.5 py-1.5 text-sm font-semibold text-ink/70 transition hover:border-clay hover:text-clay"
-          >
-            Keluar
-          </button>
-        </div>
+        <button
+          onClick={keluar}
+          title="Keluar"
+          aria-label="Keluar"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink/70 transition hover:border-clay hover:text-clay"
+        >
+          <LogOut className="h-4 w-4" />
+        </button>
       </header>
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-6 py-8 lg:grid-cols-[1fr_1fr]">
@@ -400,11 +397,19 @@ export default function AdminPage() {
 
         {/* ---------- DAFTAR TITIK ---------- */}
         <section className="h-fit rounded-xl2 border border-line bg-white p-6 shadow-soft">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-forest-deep">Titik Tersimpan</h2>
-            <span className="rounded-full bg-forest/10 px-2.5 py-0.5 text-xs font-bold text-forest-deep">
-              {semuaTitik.length}
-            </span>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <h2 className="font-display text-lg font-semibold text-forest-deep">Titik Tersimpan</h2>
+              <span className="rounded-full bg-forest/10 px-2.5 py-0.5 text-xs font-bold text-forest-deep">
+                {semuaTitik.length}
+              </span>
+            </div>
+            <Link
+              href="/"
+              className="flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline"
+            >
+              <ArrowLeft className="h-4 w-4" /> Lihat Peta
+            </Link>
           </div>
 
           <input

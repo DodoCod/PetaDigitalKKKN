@@ -94,6 +94,35 @@ export default function PetaApp() {
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
 
+  const popupTerbukaRef = useRef(null);
+
+  // Jaga supaya card popup yang lagi kebuka selalu di tengah area peta yang
+  // terlihat (bukan ketiban sidebar di layar besar), dipanggil tiap popup
+  // dibuka dan tiap peta selesai bergerak (mis. sesudah flyTo ke suatu titik).
+  function pusatkanPopupTerbuka() {
+    const map = mapRef.current;
+    const popup = popupTerbukaRef.current;
+    if (!map || !popup) return;
+    const popupEl = popup.getElement ? popup.getElement() : popup._container;
+    if (!popupEl) return;
+
+    const mapRect = containerRef.current.getBoundingClientRect();
+    const sidebarLebar = sidebarOpen && window.innerWidth >= 640 ? 320 : 0;
+    const areaKiri = mapRect.left + sidebarLebar;
+    const targetTengahX = (areaKiri + mapRect.right) / 2;
+    const targetTengahY = (mapRect.top + mapRect.bottom) / 2;
+
+    const popRect = popupEl.getBoundingClientRect();
+    const popTengahX = popRect.left + popRect.width / 2;
+    const popTengahY = popRect.top + popRect.height / 2;
+
+    const dx = popTengahX - targetTengahX;
+    const dy = popTengahY - targetTengahY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      map.panBy([dx, dy], { animate: true, duration: 0.35 });
+    }
+  }
+
   // ---------- Init peta (sekali saja) ----------
   useEffect(() => {
     if (window.innerWidth <= 768) setSidebarOpen(false);
@@ -103,6 +132,18 @@ export default function PetaApp() {
       17
     );
     mapRef.current = map;
+
+    map.on("popupopen", (e) => {
+      popupTerbukaRef.current = e.popup;
+      // Tunggu 1 frame supaya ukuran popup sudah ke-render sebelum diukur.
+      requestAnimationFrame(() => requestAnimationFrame(pusatkanPopupTerbuka));
+    });
+    map.on("popupclose", (e) => {
+      if (popupTerbukaRef.current === e.popup) popupTerbukaRef.current = null;
+    });
+    map.on("moveend", () => {
+      if (popupTerbukaRef.current) pusatkanPopupTerbuka();
+    });
 
     const basemapLayers = {
       satelit: buatGoogleLayer("s"),
@@ -209,7 +250,10 @@ export default function PetaApp() {
         // ---- Marker titik penting ----
         dataLokasi.forEach((loc) => {
           const marker = L.marker([loc.lat, loc.lng], { icon: buatIconMarker(loc.kategori) });
-          marker.bindPopup(buatPopupHTML(loc), { maxWidth: 280, closeButton: true });
+          marker.bindPopup(buatPopupHTML(loc), { maxWidth: 280, closeButton: true, autoPan: false });
+          marker.on("click", () => {
+            mapRef.current.flyTo([loc.lat, loc.lng], Math.max(mapRef.current.getZoom(), 18), { duration: 0.7 });
+          });
           marker.addTo(markersLayerRef.current);
           markerIndexRef.current.set(loc.id || `${loc.lat},${loc.lng}`, { marker, data: loc });
         });
